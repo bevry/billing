@@ -252,7 +252,7 @@ The invoice page renders sections in this order: title, provider, client, projec
 
 - The endpoint is `${RELOOP_BASE_URL}/api/mail/v1/send`. The base URL defaults to `https://reloop.sh`.
 - The body is JSON with `from`, `to`, `subject`, `text`, optional `html`, and optional `reply_to`.
-- The `x-api-key` header carries `RELOOP_API_KEY`.
+- The `x-api-key` header carries `RELOOP_API_KEY`; a non-empty `user-agent` header identifies the app (Reloop rejects requests without one).
 - The request aborts after 15 seconds.
 - A non-OK response throws `Reloop <status>: <body>`.
 

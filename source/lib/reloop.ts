@@ -45,6 +45,8 @@ export async function sendEmail(
 		headers: {
 			'content-type': 'application/json',
 			'x-api-key': apiKey,
+			// Reloop rejects API requests without a non-empty User-Agent.
+			'user-agent': 'bevry-billing/1.0 (+https://billing.bevry.me)',
 		},
 		body: JSON.stringify(payload),
 		signal: AbortSignal.timeout(15_000),
