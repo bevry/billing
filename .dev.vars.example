@@ -15,13 +15,9 @@ SESSION_ENCRYPTION_KEY=
 # Origin used in generated links during local development.
 PUBLIC_ORIGIN=http://localhost:8787
 
-# Mailgun HTTP API.
-# The sending key is required.
-# The domain defaults to the domain part of MAILGUN_LOGIN.
-# The sender defaults to Bevry Billing <MAILGUN_LOGIN>.
-MAILGUN_SENDING_KEY=
-MAILGUN_DOMAIN=
-MAILGUN_LOGIN=
+# Reloop HTTP API.
+# Uses the x-api-key header; the sender must use a verified Reloop domain.
+RELOOP_API_KEY=
 EMAIL_FROM=
-# EU accounts use https://api.eu.mailgun.net
-MAILGUN_BASE_URL=https://api.mailgun.net
+# Optional self-host or alternate API base URL. Defaults to https://reloop.sh.
+RELOOP_BASE_URL=

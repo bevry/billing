@@ -17,14 +17,14 @@ The invoice and contact records are real. They compile into the application from
 - A signed-in user who cannot read the requested entity or invoice receives a styled `404` page with a sign-out option.
 - The pages render on the server with React. The invoice pages receive HTML and CSS only. The sign-in page loads the Turnstile script for the challenge.
 - Invoice data has a small inheritance system. A child invoice can inherit fields from a parent, then override the fields that differ. The data module verifies the computed totals and the payment state.
-- Email delivery uses the Mailgun HTTP API.
+- Email delivery uses the Reloop HTTP API.
 
 ## Requirements
 
 - Node.js 22 or later and npm.
 - A Cloudflare account for deployment.
 - A Cloudflare Turnstile widget for sign-in.
-- A Mailgun sending key for sign-in email.
+- A Reloop API key for sign-in email.
 
 ## Setup
 
@@ -56,14 +56,12 @@ Open the site using the same host as `PUBLIC_ORIGIN`. Session cookies are host-s
 | `SESSION_ENCRYPTION_KEY` | Encrypts the stateless session cookie. 32-byte base64url. Required. |
 | `TURNSTILE_SITE_KEY` | Public site key for the Cloudflare Turnstile widget. Required. |
 | `TURNSTILE_SECRET_KEY` | Server key for Turnstile token verification. Required. |
-| `MAILGUN_SENDING_KEY` | Authenticates the Mailgun HTTP API. Required for sign-in email. |
-| `MAILGUN_DOMAIN` | Sending domain. Defaults to the domain part of `MAILGUN_LOGIN`. |
-| `MAILGUN_LOGIN` | Sender mailbox. The sender name is `Bevry Billing` unless `EMAIL_FROM` is set. |
-| `EMAIL_FROM` | Full sender value, for example `Bevry Billing <mailbox@example.com>`. |
-| `MAILGUN_BASE_URL` | Mailgun API base URL. Defaults to `https://api.mailgun.net`. An EU account uses `https://api.eu.mailgun.net`. |
+| `RELOOP_API_KEY` | Authenticates the Reloop HTTP API. Required for sign-in email. |
+| `EMAIL_FROM` | Full sender value on a verified Reloop domain, for example `Bevry Billing <mailbox@example.com>`. Required. |
+| `RELOOP_BASE_URL` | Reloop API base URL. Defaults to `https://reloop.sh`. |
 | `PUBLIC_ORIGIN` | Origin used in generated links. Local development sets this to the dev server URL. |
 
-The Mailgun HTTP API uses `api:<sending key>` Basic auth. The SMTP login and SMTP password are not used, because Cloudflare Workers send through HTTP.
+The Reloop HTTP API uses `x-api-key` auth with the API key. The SMTP password is not used by this Worker, because Cloudflare Workers send through HTTP.
 
 Set the production values as Worker secrets with `wrangler secret put`, or in the Cloudflare dashboard. Do not add values to a tracked file.
 
@@ -82,7 +80,7 @@ Never copy, quote, summarise, or infer values from those files in this README, `
 | `source/layouts/` | HTML shells for the invoice pages and the sign-in pages |
 | `source/components/` | Invoice, entity, currency, and date components |
 | `source/data/` | Invoice, entity, payment method, service, and term records (strongbox) |
-| `source/lib/` | Types, session helpers, rendering helpers, and Mailgun delivery |
+| `source/lib/` | Types, session helpers, rendering helpers, and Reloop delivery |
 | `public/` | Static assets and the compiled Tailwind stylesheet |
 | `wrangler.jsonc` | Worker name, entry point, assets binding, and custom domain |
 | `DESIGN.md` | Evergreen design decisions and implementation details |

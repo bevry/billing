@@ -10,7 +10,7 @@ import {
 } from 'lib/util'
 import { getEntity } from 'data/database'
 import { normaliseEmail } from 'lib/email'
-import { sendEmail } from 'lib/mailgun'
+import { sendEmail } from 'lib/reloop'
 import { hashToken } from 'lib/crypto'
 import { hasTurnstileConfig, verifyTurnstile } from 'lib/turnstile'
 import { clientIp, isRateLimited } from 'lib/rate-limit'

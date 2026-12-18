@@ -1,11 +1,11 @@
-import type { MailgunEnv } from 'lib/mailgun'
+import type { ReloopEnv } from 'lib/reloop'
 import type { TurnstileEnv } from 'lib/turnstile'
 
 export interface RateLimitBinding {
 	limit(options: { key: string }): Promise<{ success: boolean }>
 }
 
-export interface Env extends MailgunEnv, TurnstileEnv {
+export interface Env extends ReloopEnv, TurnstileEnv {
 	SESSION_ENCRYPTION_KEY: string
 	PUBLIC_ORIGIN?: string
 	ASSETS: Fetcher

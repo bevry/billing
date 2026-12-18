@@ -48,7 +48,7 @@ Non-functional:
 - Web Crypto (AES-GCM) for the stateless session cookie.
 - Cloudflare Turnstile for the sign-in anti-bot challenge.
 - `wrangler` for local development and deployment.
-- Mailgun for email delivery, through its HTTP API.
+- Reloop for email delivery, through its HTTP API.
 
 There is no client framework, no hydration, no API layer, and no database. The request handler reads the compiled records, builds the view for one entity, and returns HTML.
 
@@ -116,7 +116,7 @@ An unknown address receives a plain-text notice with the subject `Your login to 
 
 The Turnstile token is checked with the Siteverify API before any email send. The response must report success, the `login` action, and the hostname of the browser origin. The expected hostname comes from `PUBLIC_ORIGIN`, then the browser `Origin` or `Referer` header, then the request URL. The handler rejects a missing, invalid, expired, or reused token with a `403` page and no pending cookie. The per-IP rate limit runs before the check, and the per-address rate limit runs after it. The handler fails closed when the configuration is missing or Siteverify is unavailable.
 
-The request endpoint returns the same check-inbox page for known and unknown emails. It sends the email through `ctx.waitUntil`, so the response time does not wait on Mailgun.
+The request endpoint returns the same check-inbox page for known and unknown emails. It sends the email through `ctx.waitUntil`, so the response time does not wait on Reloop.
 
 The pending state expires after one hour. The signed-in state expires after three days of inactivity and is refreshed on activity. There is no absolute expiry.
 
@@ -248,19 +248,19 @@ The invoice page renders sections in this order: title, provider, client, projec
 
 ## Email delivery
 
-`source/lib/mailgun.ts` is the only email module. It uses the Mailgun HTTP API and a plain `fetch`; there is no SDK.
+`source/lib/reloop.ts` is the only email module. It uses the Reloop HTTP API and a plain `fetch`; there is no SDK.
 
-- The endpoint is `${MAILGUN_BASE_URL}/v3/${MAILGUN_DOMAIN}/messages`. The base URL defaults to the US endpoint.
-- The body is `FormData` with `from`, `to`, `subject`, `text`, optional `html`, and optional `h:Reply-To`.
-- The authorisation header is Basic auth with `api:<MAILGUN_SENDING_KEY>`.
+- The endpoint is `${RELOOP_BASE_URL}/api/mail/v1/send`. The base URL defaults to `https://reloop.sh`.
+- The body is JSON with `from`, `to`, `subject`, `text`, optional `html`, and optional `reply_to`.
+- The `x-api-key` header carries `RELOOP_API_KEY`.
 - The request aborts after 15 seconds.
-- A non-OK response throws `Mailgun <status>: <body>`.
+- A non-OK response throws `Reloop <status>: <body>`.
 
-The sending domain comes from `MAILGUN_DOMAIN`. When that is absent, it comes from the domain part of `MAILGUN_LOGIN`. The sender comes from `EMAIL_FROM`. When that is absent, it is `Bevry Billing <MAILGUN_LOGIN>`. The module throws a clear error when a required value is absent.
+The sender comes from `EMAIL_FROM` and must use a verified Reloop sending domain. Reloop Cloud requires the sender domain to be verified before sending. The module throws a clear error when a required value is absent.
 
-The sign-in handler verifies the Turnstile token before it sends either message. It sends a plain-text message to the address that submitted the form. A known address receives the magic link. An unknown address receives the notice instead. Delivery runs in `ctx.waitUntil`, so the response does not wait on Mailgun. A delivery failure logs only `auth.email.failed`, with no token, link, or recipient. The user can request a new email.
+The sign-in handler verifies the Turnstile token before it sends either message. It sends a plain-text message to the address that submitted the form. A known address receives the magic link. An unknown address receives the notice instead. Delivery runs in `ctx.waitUntil`, so the response does not wait on Reloop. A delivery failure logs only `auth.email.failed`, with no token, link, or recipient. The user can request a new email.
 
-SMTP credentials are not used. Cloudflare Workers send over HTTP, so the SMTP login and SMTP password have no role. The Mailgun sending key is the only mail credential the application reads.
+SMTP credentials are not used. Cloudflare Workers send over HTTP, so the SMTP password has no role in this Worker. Reloop API keys work for both REST and SMTP; this app uses the REST `x-api-key` header. The API key is the only mail credential the application reads.
 
 ## Secret handling
 
@@ -285,9 +285,9 @@ Deployment checklist:
 3. Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` with `wrangler secret put`.
 4. Remove any existing DNS record for `billing.bevry.me`. The Custom Domain creates its own DNS record and certificate.
 5. Run `npm run deploy`.
-6. Set `SESSION_ENCRYPTION_KEY` and `MAILGUN_SENDING_KEY` with `wrangler secret put`.
-7. Set `MAILGUN_DOMAIN`, `MAILGUN_LOGIN`, `EMAIL_FROM`, or `MAILGUN_BASE_URL` when the defaults do not fit the account.
-8. Confirm the sending domain is verified in Mailgun and its DNS records are current.
+6. Set `SESSION_ENCRYPTION_KEY`, `RELOOP_API_KEY`, and `EMAIL_FROM` with `wrangler secret put`.
+7. Set `RELOOP_BASE_URL` only when the default API base does not fit the account.
+8. Confirm the sending domain is verified in Reloop and its DNS records are current.
 
 The Worker serves `public/` through the `ASSETS` binding and handles the app routes in `worker/index.ts`. Workers serves a matching static asset before it invokes the Worker, so the assets do not consume Worker invocations. `workers_dev` stays enabled, so the Worker also answers on its workers.dev hostname.
 

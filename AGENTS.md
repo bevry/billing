@@ -11,7 +11,7 @@ this process is documented in the upstream repo's [local tweaks pattern](https:/
 - https://github.com/bevry-vibes/skills/blob/main/author.md — **applies**. Authorship, trailers, and signing follow the upstream rules.
 - https://github.com/bevry-vibes/skills/blob/main/commits.md — **applies**. Conventional Commits and agent-detect trailers.
 - https://github.com/bevry-vibes/skills/blob/main/plans.md — **applies**. Plans live in `.plans/` with `.prompts.md` companions.
-- [cloudflare.md](./cloudflare.md) — **applies**, with this project's tweaks (Workers static assets, strongbox secrets, Mailgun delivery).
+- [cloudflare.md](./cloudflare.md) — **applies**, with this project's tweaks (Workers static assets, strongbox secrets, Reloop delivery).
 - https://github.com/bevry-vibes/skills/blob/main/license.md — once-off initialisation is done (`LICENSE.md`, RPL-1.5, copyright Benjamin Lupton per the git configuration).
 
 ## Project purpose
@@ -51,5 +51,5 @@ npm run deploy       # Build, then deploy the Worker and public/ assets
 | `source/layouts/` | HTML shells for the invoice pages and the sign-in pages |
 | `source/components/` | Invoice, entity, currency, and date components |
 | `source/data/` | Invoice, entity, payment method, service, and term records (strongbox) |
-| `source/lib/` | Types, session helpers, rendering helpers, and Mailgun delivery |
+| `source/lib/` | Types, session helpers, rendering helpers, and Reloop delivery |
 | `public/` | Static assets and the compiled Tailwind stylesheet |
